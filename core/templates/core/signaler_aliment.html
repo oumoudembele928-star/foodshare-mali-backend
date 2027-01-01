@@ -1,0 +1,61 @@
+
+{% extends 'core/base.html' %}
+
+{% block titre %}
+Signaler un aliment | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<section class="fs-report-page">
+
+    <div class="fs-report-card">
+
+        <div class="fs-report-heading">
+            <span>🚩</span>
+            <h1>Signaler un problème</h1>
+            <p>
+                Aidez-nous à maintenir FoodShare Mali
+                comme une plateforme fiable et sécurisée.
+            </p>
+        </div>
+
+        <div class="fs-report-product">
+            <strong>Aliment concerné :</strong>
+            <span>{{ aliment.nom }}</span>
+        </div>
+
+        <form method="POST" class="fs-report-form">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <label for="{{ form.motif.id_for_label }}">
+                Motif du signalement
+            </label>
+            {{ form.motif }}
+            {{ form.motif.errors }}
+
+            <label for="{{ form.description.id_for_label }}">
+                Description du problème
+            </label>
+            {{ form.description }}
+            {{ form.description.errors }}
+
+            <button type="submit" class="fs-report-submit">
+                Envoyer le signalement
+            </button>
+
+        </form>
+
+        <a href="{% url 'liste_aliments' %}"
+           class="fs-report-back">
+            ← Retour aux aliments
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

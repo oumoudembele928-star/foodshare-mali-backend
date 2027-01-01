@@ -1,0 +1,23 @@
+# Informations sensibles
+.env
+.env
+
+# Environnement virtuel
+.venv/
+venv/
+
+# Base de données
+db.sqlite3
+db.sqlite3-*
+
+# Fichiers utilisateurs
+media/
+
+# Fichiers Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Configuration des éditeurs
+.idea/
+.vscode/

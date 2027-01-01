@@ -1,0 +1,164 @@
+
+{% extends 'core/base.html' %}
+
+{% block titre %}
+Réserver un aliment | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<section class="fs-booking-page">
+
+    <div class="fs-booking-heading">
+        <a href="{% url 'liste_aliments' %}"
+           class="fs-booking-back">
+            ← Retour aux aliments
+        </a>
+
+        <h1>Réserver un aliment</h1>
+        <p>
+            Encore un geste pour réduire le gaspillage
+            alimentaire au Mali ! 🌿
+        </p>
+    </div>
+
+    <div class="fs-booking-layout">
+
+        <!-- INFORMATIONS DE L'ALIMENT -->
+        <article class="fs-booking-product">
+
+            <div class="fs-booking-image">
+                {% if aliment.image %}
+                    <img src="{{ aliment.image.url }}"
+                         alt="{{ aliment.nom }}">
+                {% else %}
+                    <div class="fs-booking-placeholder">🥗</div>
+                {% endif %}
+            </div>
+
+            <div class="fs-booking-product-body">
+
+                <span class="fs-booking-available">
+                    ● Disponible
+                </span>
+
+                <h2>{{ aliment.nom }}</h2>
+
+                <p class="fs-booking-description">
+                    {{ aliment.description }}
+                </p>
+
+                <div class="fs-booking-information">
+
+                    <p>
+                        📦 <strong>Quantité disponible :</strong>
+                        {{ aliment.quantite }}
+                    </p>
+
+                    <p>
+                        📍 <strong>Lieu de récupération :</strong>
+                        {{ aliment.lieu_recuperation }}
+                    </p>
+
+                    <p>
+                        📅 <strong>Date limite :</strong>
+                        {{ aliment.date_limite|date:"d/m/Y H:i" }}
+                    </p>
+
+                </div>
+
+                <div class="fs-booking-price">
+                    <span>Prix unitaire</span>
+
+                    <strong>
+                        {% if aliment.type_offre == 'don' %}
+                            Gratuit
+                        {% else %}
+                            {{ aliment.prix }} FCFA
+                        {% endif %}
+                    </strong>
+                </div>
+
+            </div>
+
+        </article>
+
+        <!-- FORMULAIRE -->
+        <div class="fs-booking-form-card">
+
+            <div class="fs-booking-form-icon">🛒</div>
+
+            <h2>Finaliser ma réservation</h2>
+
+            <p class="fs-booking-form-intro">
+                Choisissez la quantité souhaitée pour
+                envoyer votre demande au commerçant.
+            </p>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="fs-booking-field">
+                    <label for="quantite">
+                        Quantité à réserver
+                    </label>
+
+                    <input
+                        type="number"
+                        id="quantite"
+                        name="quantite"
+                        min="1"
+                        max="{{ aliment.quantite }}"
+                        value="1"
+                        required>
+
+                    <small>
+                        Maximum : {{ aliment.quantite }}
+                        unité(s)
+                    </small>
+                </div>
+
+                <div class="fs-booking-summary">
+                    <div>
+                        <span>Aliment</span>
+                        <strong>{{ aliment.nom }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Prix unitaire</span>
+                        <strong>
+                            {% if aliment.type_offre == 'don' %}
+                                Gratuit
+                            {% else %}
+                                {{ aliment.prix }} FCFA
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="fs-booking-submit">
+                    ✓ Confirmer ma réservation
+                </button>
+
+            </form>
+
+            <a href="{% url 'liste_aliments' %}"
+               class="fs-booking-cancel">
+                Annuler et revenir aux aliments
+            </a>
+
+            <div class="fs-booking-note">
+                🌿 Votre demande sera envoyée au commerçant.
+                Vous pourrez suivre son statut depuis
+                votre espace client.
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

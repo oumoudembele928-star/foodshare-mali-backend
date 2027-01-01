@@ -1,0 +1,126 @@
+
+{% extends 'core/base.html' %}
+
+{% block titre %}
+Gestion des signalements | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<section class="fs-reports-admin-page">
+
+    <a href="{% url 'espace_administrateur' %}"
+       class="fs-reports-admin-back">
+        ← Retour à l'administration
+    </a>
+
+    <div class="fs-reports-admin-header">
+        <h1>🚩 Gestion des signalements</h1>
+        <p>
+            Consultez et traitez les problèmes
+            signalés par les clients.
+        </p>
+    </div>
+
+    <div class="fs-reports-admin-table-wrapper">
+
+        <table class="fs-reports-admin-table">
+
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Aliment</th>
+                    <th>Commerçant</th>
+                    <th>Motif</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for signalement in signalements %}
+
+                <tr>
+
+                    <td>
+                        {{ signalement.client.username }}
+                    </td>
+
+                    <td>
+                        {{ signalement.aliment.nom }}
+                    </td>
+
+                    <td>
+                        {{ signalement.aliment.commercant.username }}
+                    </td>
+
+                    <td>
+                        {{ signalement.get_motif_display }}
+                    </td>
+
+                    <td>
+                        {{ signalement.description|default:"Aucune description" }}
+                    </td>
+
+                    <td>
+                        {{ signalement.date_signalement|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td>
+                        {% if signalement.statut == 'en_attente' %}
+                            <span class="fs-reports-pending">
+                                En attente
+                            </span>
+                        {% else %}
+                            <span class="fs-reports-done">
+                                Traité
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if signalement.statut == 'en_attente' %}
+
+                            <form method="POST"
+                                  action="{% url 'traiter_signalement' signalement.id %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="fs-reports-treat">
+                                    Marquer comme traité
+                                </button>
+
+                            </form>
+
+                        {% else %}
+                            <span class="fs-reports-completed">
+                                ✓ Terminé
+                            </span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8" class="fs-reports-empty">
+                        Aucun signalement pour le moment.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

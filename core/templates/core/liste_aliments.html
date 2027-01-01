@@ -1,0 +1,146 @@
+
+{% extends 'core/base.html' %}
+
+{% block titre %}
+Aliments disponibles | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<section class="fs-catalogue">
+
+    <div class="fs-catalogue-header">
+        <div>
+            <span class="fs-catalogue-label">🌿 FoodShare Mali</span>
+            <h1>Découvrez les aliments disponibles</h1>
+            <p>
+                Des aliments à récupérer gratuitement ou à prix réduit,
+                proposés par les commerçants.
+            </p>
+        </div>
+
+        <a href="{% url 'tableau_bord' %}"
+           class="fs-catalogue-retour">
+            ← Mon espace
+        </a>
+    </div>
+
+    {% if aliments %}
+
+        <div class="fs-catalogue-grid">
+
+            {% for aliment in aliments %}
+
+                <article class="fs-catalogue-card">
+
+                    <div class="fs-catalogue-image">
+                        {% if aliment.image %}
+                            <img src="{{ aliment.image.url }}"
+                                 alt="{{ aliment.nom }}">
+                        {% else %}
+                            <div class="fs-catalogue-placeholder">
+                                🥗
+                            </div>
+                        {% endif %}
+
+                        <span class="fs-catalogue-badge">
+                            Disponible
+                        </span>
+                    </div>
+
+                    <div class="fs-catalogue-details">
+
+                        <h2>{{ aliment.nom }}</h2>
+
+                        <p class="fs-catalogue-description">
+                            {{ aliment.description }}
+                        </p>
+
+                        <div class="fs-catalogue-infos">
+
+                            <p>
+                                📦 <strong>Quantité :</strong>
+                                {{ aliment.quantite }}
+                            </p>
+
+                            <p>
+                                📍 <strong>Lieu :</strong>
+                                {{ aliment.lieu_recuperation }}
+                            </p>
+
+                            <p>
+                                📅 <strong>Date limite :</strong>
+                                {{ aliment.date_limite|date:"d/m/Y H:i" }}
+                            </p>
+
+                        </div>
+
+                        <div class="fs-catalogue-price">
+                            {% if aliment.type_offre == 'don' %}
+                                <strong>Gratuit</strong>
+                            {% else %}
+                                <strong>{{ aliment.prix }} FCFA</strong>
+                            {% endif %}
+                        </div>
+
+
+<div class="fs-catalogue-actions">
+
+    <a href="{% url 'reserver_aliment' aliment.id %}"
+       class="fs-catalogue-reserver">
+        Réserver cet aliment
+    </a>
+
+    <a href="{% url 'profil_commercant' aliment.commercant.id %}"
+       class="fs-catalogue-commercant">
+        👤 Voir le commerçant
+    </a>
+
+    {% if user.is_authenticated %}
+        {% if user.profil.type_utilisateur == 'client' %}
+
+            <a href="{% url 'signaler_aliment' aliment.id %}"
+               class="fs-catalogue-signaler">
+                🚩 Signaler un problème
+            </a>
+
+        {% endif %}
+    {% endif %}
+
+</div>
+
+
+
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="fs-catalogue-empty">
+            <div class="fs-catalogue-empty-icon">🥬</div>
+
+            <h2>Aucun aliment disponible pour le moment</h2>
+
+            <p>
+                Les commerçants n'ont pas encore publié de nouveaux
+                aliments disponibles. Revenez bientôt pour découvrir
+                leurs prochaines offres !
+            </p>
+
+            <a href="{% url 'tableau_bord' %}"
+               class="fs-catalogue-reserver">
+                Retour à mon espace
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

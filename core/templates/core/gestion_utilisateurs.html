@@ -1,0 +1,134 @@
+
+{% extends 'core/base.html' %}
+
+{% block titre %}
+Gestion des utilisateurs | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<section class="fs-users-page">
+
+    <a href="{% url 'espace_administrateur' %}"
+       class="fs-users-back">
+        ← Retour à l'administration
+    </a>
+
+    <div class="fs-users-header">
+        <h1>👥 Gestion des utilisateurs</h1>
+        <p>
+            Consultez les comptes inscrits sur FoodShare Mali
+            et gérez leur accès à la plateforme.
+        </p>
+    </div>
+
+    {% if utilisateurs %}
+
+    <div class="fs-users-table-wrapper">
+
+        <table class="fs-users-table">
+
+            <thead>
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for utilisateur in utilisateurs %}
+
+                <tr>
+                    <td>
+                        <strong>
+                            {{ utilisateur.username }}
+                        </strong>
+                    </td>
+
+                    <td>
+                        {{ utilisateur.email|default:"Non renseigné" }}
+                    </td>
+
+                    <td>
+                        {% if utilisateur.is_superuser %}
+                            Administrateur
+                        {% elif utilisateur.profil.type_utilisateur == 'commercant' %}
+                            Commerçant
+                        {% elif utilisateur.profil.type_utilisateur == 'client' %}
+                            Client
+                        {% else %}
+                            Non défini
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if utilisateur.is_active %}
+                            <span class="fs-users-active">
+                                ● Actif
+                            </span>
+                        {% else %}
+                            <span class="fs-users-inactive">
+                                ● Désactivé
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+
+                        {% if utilisateur.is_superuser %}
+                            <span class="fs-users-protected">
+                                Protégé
+                            </span>
+
+                        {% else %}
+
+                            <form method="POST"
+                                  action="{% url 'changer_statut_utilisateur' utilisateur.id %}">
+
+                                {% csrf_token %}
+
+                                {% if utilisateur.is_active %}
+
+                                    <button type="submit"
+                                            class="fs-users-disable"
+                                            onclick="return confirm('Voulez-vous vraiment désactiver ce compte ?');">
+                                        Désactiver
+                                    </button>
+
+                                {% else %}
+
+                                    <button type="submit"
+                                            class="fs-users-enable">
+                                        Réactiver
+                                    </button>
+
+                                {% endif %}
+
+                            </form>
+
+                        {% endif %}
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <p>Aucun utilisateur enregistré.</p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

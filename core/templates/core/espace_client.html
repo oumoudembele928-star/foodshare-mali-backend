@@ -1,0 +1,321 @@
+
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block titre %}
+Espace client | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<div class="fs-client-layout">
+
+    <!-- MENU LATERAL -->
+    <aside class="fs-client-sidebar">
+
+        <div class="fs-client-profile">
+            <div class="fs-client-avatar">👤</div>
+            <h3>{{ user.username }}</h3>
+            <p>Espace client</p>
+        </div>
+
+        <nav class="fs-client-menu">
+            <a href="{% url 'tableau_bord' %}" class="active">
+                🏠 Tableau de bord
+            </a>
+
+            <a href="{% url 'liste_aliments' %}">
+                🛒 Aliments disponibles
+            </a>
+
+            <a href="#mes-reservations">
+                📅 Mes réservations
+            </a>
+        </nav>
+
+        <form method="POST" action="{% url 'deconnexion' %}">
+            {% csrf_token %}
+            <button type="submit" class="fs-client-logout">
+                Se déconnecter
+            </button>
+        </form>
+
+    </aside>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="fs-client-main">
+
+        <!-- BIENVENUE -->
+        <section class="fs-client-welcome">
+
+            <h1>Bienvenue, {{ user.username }} ! 👋</h1>
+
+            <p>
+                Voici un aperçu de vos réservations
+                sur FoodShare Mali.
+            </p>
+
+            <a href="{% url 'liste_aliments' %}"
+               class="fs-btn-primary">
+                🛒 Voir les aliments disponibles
+            </a>
+
+        </section>
+
+        <!-- STATISTIQUES -->
+        <h2>Mes statistiques</h2>
+
+        <div class="fs-client-stats">
+
+            <div class="fs-client-stat">
+                <span>🛒</span>
+                <div>
+                    <strong>{{ statistiques.total_reservations }}</strong>
+                    <p>Réservations totales</p>
+                </div>
+            </div>
+
+            <div class="fs-client-stat">
+                <span>⏳</span>
+                <div>
+                    <strong>{{ statistiques.reservations_attente }}</strong>
+                    <p>En attente</p>
+                </div>
+            </div>
+
+            <div class="fs-client-stat">
+                <span>✅</span>
+                <div>
+                    <strong>{{ statistiques.reservations_recuperees }}</strong>
+                    <p>Récupérées</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RESERVATIONS -->
+        <section id="mes-reservations"
+                 class="fs-client-reservations fs-reservations-modern">
+
+            <div class="fs-reservations-heading">
+                <div>
+                    <h2>📅 Mes réservations</h2>
+                    <p>
+                        Retrouvez toutes vos réservations
+                        au même endroit.
+                    </p>
+                </div>
+            </div>
+
+            <!-- FILTRES -->
+            <div class="fs-reservations-filters">
+
+                <a href="?statut=toutes#mes-reservations"
+                   class="{% if statut_filtre == 'toutes' %}active{% endif %}">
+                    Toutes
+                </a>
+
+                <a href="?statut=en_attente#mes-reservations"
+                   class="{% if statut_filtre == 'en_attente' %}active{% endif %}">
+                    ⏳ En attente
+                </a>
+
+                <a href="?statut=confirmee#mes-reservations"
+                   class="{% if statut_filtre == 'confirmee' %}active{% endif %}">
+                    Confirmées
+                </a>
+
+                <a href="?statut=recuperee#mes-reservations"
+                   class="{% if statut_filtre == 'recuperee' %}active{% endif %}">
+                    Récupérées
+                </a>
+
+                <a href="?statut=annulee#mes-reservations"
+                   class="{% if statut_filtre == 'annulee' %}active{% endif %}">
+                    Annulées
+                </a>
+
+                <a href="?statut=refusee#mes-reservations"
+                   class="{% if statut_filtre == 'refusee' %}active{% endif %}">
+                    Refusées
+                </a>
+
+            </div>
+
+            <!-- LISTE COMPACTE -->
+            <div class="fs-reservations-list">
+
+                {% for reservation in reservations_page %}
+
+                    <article class="fs-reservation-row">
+
+                        <div class="fs-reservation-summary">
+
+                            <div class="fs-reservation-thumbnail">
+
+                                {% if reservation.aliment.image %}
+                                    <img src="{{ reservation.aliment.image.url }}"
+                                         alt="{{ reservation.aliment.nom }}">
+                                {% else %}
+                                    <span>🥬</span>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="fs-reservation-primary">
+
+                                <h3>{{ reservation.aliment.nom }}</h3>
+
+                                <p>
+                                    🏪 {{ reservation.aliment.commercant.username }}
+                                </p>
+
+                                <p>
+                                    📦 Quantité : {{ reservation.quantite }}
+                                </p>
+
+                            </div>
+
+                            <div class="fs-reservation-date">
+                                <span>Réservé le</span>
+                                <strong>
+                                    {{ reservation.date_reservation|date:"d/m/Y" }}
+                                </strong>
+                            </div>
+
+                            <div class="fs-reservation-state">
+
+                                <span class="fs-reservation-status
+                                    {% if reservation.statut == 'confirmee' %}fs-status-confirmed
+                                    {% elif reservation.statut == 'recuperee' %}fs-status-collected
+                                    {% elif reservation.statut == 'en_attente' %}fs-status-pending
+                                    {% else %}fs-status-cancelled{% endif %}">
+
+                                    {{ reservation.get_statut_display }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- DETAILS REPLIABLES -->
+                        <details class="fs-reservation-details">
+
+                            <summary>
+                                Voir les détails
+                            </summary>
+
+                            <div class="fs-reservation-expanded">
+
+                                <p>
+                                    <strong>Aliment :</strong>
+                                    {{ reservation.aliment.nom }}
+                                </p>
+
+                                <p>
+                                    <strong>Commerçant :</strong>
+                                    {{ reservation.aliment.commercant.username }}
+                                </p>
+
+                                <p>
+                                    <strong>Quantité :</strong>
+                                    {{ reservation.quantite }}
+                                </p>
+
+                                <p>
+                                    <strong>Date :</strong>
+                                    {{ reservation.date_reservation|date:"d/m/Y H:i" }}
+                                </p>
+
+                                <p>
+                                    <strong>Lieu de récupération :</strong>
+                                    {{ reservation.aliment.lieu_recuperation|default:"Non renseigné" }}
+                                </p>
+
+                                <div class="fs-reservation-expanded-actions">
+
+                                    <a href="{% url 'profil_commercant' reservation.aliment.commercant.id %}"
+                                       class="fs-reservation-merchant-btn">
+                                        👤 Voir le commerçant
+                                    </a>
+
+                                    {% if reservation.statut == 'en_attente' %}
+
+                                        <form method="POST"
+                                              action="{% url 'annuler_reservation' reservation.id %}"
+                                              onsubmit="return confirm('Annuler cette réservation ?');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="fs-reservation-cancel-btn">
+                                                Annuler la réservation
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </details>
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="fs-reservations-empty">
+                        <span>📭</span>
+                        <h3>Aucune réservation trouvée</h3>
+                        <p>
+                            Vous n'avez aucune réservation
+                            correspondant à ce filtre.
+                        </p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- PAGINATION -->
+            {% if reservations_page.has_other_pages %}
+
+                <div class="fs-reservations-pagination">
+
+                    {% if reservations_page.has_previous %}
+                        <a href="?statut={{ statut_filtre }}&page={{ reservations_page.previous_page_number }}#mes-reservations">
+                            ← Précédent
+                        </a>
+                    {% endif %}
+
+                    <span>
+                        Page {{ reservations_page.number }}
+                        sur {{ reservations_page.paginator.num_pages }}
+                    </span>
+
+                    {% if reservations_page.has_next %}
+                        <a href="?statut={{ statut_filtre }}&page={{ reservations_page.next_page_number }}#mes-reservations">
+                            Suivant →
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- CONSEIL -->
+        <div class="fs-client-tip">
+            🌿 Consultez régulièrement les nouvelles offres
+            pour découvrir des dons et des aliments à prix réduits !
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

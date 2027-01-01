@@ -1,0 +1,111 @@
+
+{% extends 'core/base.html' %}
+
+{% block titre %}
+Administration | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<section class="fs-admin-page">
+
+    <div class="fs-admin-header">
+        <span>🌿 FOODSHARE MALI</span>
+        <h1>Tableau de bord administrateur</h1>
+        <p>
+            Bienvenue {{ request.user.username }} !
+            Retrouvez ici les informations générales
+            de votre plateforme.
+        </p>
+    </div>
+
+    <div class="fs-admin-stats">
+
+        <div class="fs-admin-stat">
+            <span>👥</span>
+            <h2>{{ statistiques.utilisateurs }}</h2>
+            <p>Utilisateurs inscrits</p>
+        </div>
+
+        <div class="fs-admin-stat">
+            <span>🏪</span>
+            <h2>{{ statistiques.commercants }}</h2>
+            <p>Commerçants</p>
+        </div>
+
+        <div class="fs-admin-stat">
+            <span>👤</span>
+            <h2>{{ statistiques.clients }}</h2>
+            <p>Clients</p>
+        </div>
+
+        <div class="fs-admin-stat">
+            <span>🥬</span>
+            <h2>{{ statistiques.aliments }}</h2>
+            <p>Aliments publiés</p>
+        </div>
+
+        <div class="fs-admin-stat">
+            <span>📋</span>
+            <h2>{{ statistiques.reservations }}</h2>
+            <p>Réservations</p>
+        </div>
+
+    </div>
+
+    <div class="fs-admin-section">
+
+        <h2>Gestion de la plateforme</h2>
+
+        <div class="fs-admin-actions">
+         <a href="{% url 'gestion_utilisateurs' %}"
+   class="fs-admin-action fs-admin-action-link">
+    <span>👥</span>
+    <h3>Utilisateurs</h3>
+    <p>Consulter et gérer les comptes.</p>
+</a>
+
+            <a href="{% url 'gestion_commercants' %}"
+   class="fs-admin-action fs-admin-action-link">
+    <span>🏪</span>
+    <h3>Commerçants</h3>
+    <p>Superviser les boutiques inscrites.</p>
+</a>
+
+           <a href="{% url 'gestion_aliments' %}"
+   class="fs-admin-action fs-admin-action-link">
+
+    <span>🥗</span>
+
+    <h3>Aliments</h3>
+
+    <p>Contrôler les publications alimentaires.</p>
+
+</a>
+
+
+<a href="{% url 'gestion_signalements' %}"
+   class="fs-admin-action fs-admin-action-link">
+
+    <span>🚩</span>
+
+    <h3>Signalements</h3>
+
+    <p>
+        Consulter et traiter les problèmes
+        signalés par les clients.
+    </p>
+
+</a>
+        </div>
+
+        <p class="fs-admin-notice">
+            Les pages de gestion seront ajoutées
+            progressivement.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,152 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="FoodShare Mali : moins de gaspillage, plus de partage.">
+
+    <title>
+        {% block titre %}
+        FoodShare Mali
+        {% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+
+    <!-- BARRE DE NAVIGATION -->
+    <header class="navbar">
+
+        <a href="{% url 'accueil' %}" class="logo">
+            FoodShare <span>Mali</span>
+        </a>
+
+        <nav>
+
+            <a href="{% url 'accueil' %}">
+                Accueil
+            </a>
+
+            <a href="{% url 'accueil' %}#fonctionnement">
+                Comment ça marche ?
+            </a>
+
+            <a href="{% url 'accueil' %}#apropos">
+                À propos
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <!-- Utilisateur connecté -->
+
+                <a href="{% url 'tableau_bord' %}">
+                    Mon espace
+                </a>
+
+                <form method="POST"
+                      action="{% url 'deconnexion' %}"
+                      class="nav-logout">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="connexion">
+                        Déconnexion
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <!-- Utilisateur non connecté -->
+
+                <a href="{% url 'inscription' %}">
+                    Inscription
+                </a>
+
+                <a href="{% url 'connexion' %}"
+                   class="connexion">
+                    Connexion
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    </header>
+
+
+    <!-- MESSAGES DJANGO -->
+    {% if messages %}
+
+        <div class="messages">
+
+            {% for message in messages %}
+
+                <p class="message">
+                    {{ message }}
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- CONTENU PRINCIPAL -->
+    <main>
+
+        {% block contenu %}
+
+        {% endblock %}
+
+    </main>
+
+
+    <!-- PIED DE PAGE -->
+    <footer class="footer">
+
+        <div class="footer-content">
+
+            <h3>FoodShare Mali</h3>
+
+            <p class="slogan">
+                Moins de gaspillage, plus de partage.
+            </p>
+
+            <p>
+                Ensemble, réduisons le gaspillage
+                alimentaire au Mali.
+            </p>
+
+            <p>
+                Une plateforme solidaire pour
+                donner une seconde chance aux
+                aliments encore consommables.
+            </p>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            <p>
+                &copy; 2026 FoodShare Mali.
+                Tous droits réservés.
+            </p>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>

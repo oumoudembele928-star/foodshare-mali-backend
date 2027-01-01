@@ -1,0 +1,166 @@
+
+{% extends 'core/base.html' %}
+
+{% block titre %}
+Mon profil commerçant | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<section class="fs-profile-page">
+
+    <!-- EN-TETE -->
+    <div class="fs-profile-header">
+
+        <a href="{% url 'tableau_bord' %}"
+           class="fs-profile-back">
+            ← Retour à mon espace
+        </a>
+
+        <div class="fs-profile-heading">
+            <div class="fs-profile-heading-icon">🏪</div>
+
+            <div>
+                <h1>Mon profil commerçant</h1>
+                <p>
+                    Personnalisez votre boutique et permettez
+                    aux clients de mieux connaître votre commerce.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="fs-profile-layout">
+
+        <!-- FORMULAIRE -->
+        <div class="fs-profile-card">
+
+            <div class="fs-profile-card-header">
+                <h2>Informations de ma boutique</h2>
+                <p>
+                    Complétez ou modifiez les informations
+                    de votre commerce.
+                </p>
+            </div>
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  class="fs-profile-form">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="fs-profile-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    <div class="fs-profile-field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small>
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% if field.errors %}
+                            <div class="fs-profile-errors">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+                <div class="fs-profile-actions">
+
+                    <button type="submit"
+                            class="fs-profile-save">
+                        ✓ Enregistrer les modifications
+                    </button>
+
+                    <a href="{% url 'tableau_bord' %}"
+                       class="fs-profile-cancel">
+                        Annuler
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- PANNEAU D'INFORMATION -->
+        <aside class="fs-profile-side">
+
+            <div class="fs-profile-info-card">
+
+                <div class="fs-profile-side-icon">🌿</div>
+
+                <h3>Valorisez votre boutique</h3>
+
+                <p>
+                    Un profil bien renseigné permet
+                    aux clients de mieux connaître
+                    votre commerce et facilite
+                    la récupération des aliments.
+                </p>
+
+                <div class="fs-profile-tips">
+
+                    <div>
+                        <span>📸</span>
+                        <p>
+                            Ajoutez une photo de votre boutique
+                            pour la rendre reconnaissable.
+                        </p>
+                    </div>
+
+                    <div>
+                        <span>📍</span>
+                        <p>
+                            Indiquez une adresse précise
+                            pour faciliter la récupération.
+                        </p>
+                    </div>
+
+                    <div>
+                        <span>📞</span>
+                        <p>
+                            Vérifiez vos coordonnées
+                            pour permettre aux clients
+                            de vous contacter.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="fs-profile-green-card">
+                <span>💚</span>
+                <h3>Ensemble contre le gaspillage</h3>
+                <p>
+                    Chaque aliment partagé contribue
+                    à réduire le gaspillage alimentaire
+                    au Mali.
+                </p>
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,111 @@
+
+{% extends 'core/base.html' %}
+
+{% block titre %}
+Gestion des commerçants | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<section class="fs-merchants-page">
+
+    <a href="{% url 'espace_administrateur' %}"
+       class="fs-merchants-back">
+        ← Retour à l'administration
+    </a>
+
+    <div class="fs-merchants-header">
+        <h1>🏪 Gestion des commerçants</h1>
+        <p>
+            Consultez les boutiques inscrites
+            sur FoodShare Mali.
+        </p>
+    </div>
+
+    <div class="fs-merchants-table-wrapper">
+
+        <table class="fs-merchants-table">
+            <thead>
+                <tr>
+                    <th>Boutique</th>
+                    <th>Responsable</th>
+                    <th>Téléphone</th>
+                    <th>Aliments publiés</th>
+                    <th>Statut</th>
+                    <th>Profil</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for commercant in commercants %}
+
+                <tr>
+                    <td>
+                        <div class="fs-merchants-shop">
+
+                            {% if commercant.photo_boutique %}
+                                <img
+                                    src="{{ commercant.photo_boutique.url }}"
+                                    alt="Boutique">
+                            {% else %}
+                                <span>🏪</span>
+                            {% endif %}
+
+                            <strong>
+                                {{ commercant.nom_boutique|default:commercant.utilisateur.username }}
+                            </strong>
+
+                        </div>
+                    </td>
+
+                    <td>
+                        {{ commercant.utilisateur.username }}
+                    </td>
+
+                    <td>
+                        {{ commercant.telephone|default:"Non renseigné" }}
+                    </td>
+
+                    <td>
+                        {{ commercant.nombre_aliments }}
+                    </td>
+
+                    <td>
+                        {% if commercant.utilisateur.is_active %}
+                            <span class="fs-merchants-active">
+                                ● Actif
+                            </span>
+                        {% else %}
+                            <span class="fs-merchants-inactive">
+                                ● Désactivé
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a href="{% url 'profil_commercant' commercant.utilisateur.id %}"
+                           class="fs-merchants-view">
+                            Voir le profil
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="fs-merchants-empty">
+                        Aucun commerçant inscrit pour le moment.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

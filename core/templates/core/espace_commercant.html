@@ -1,0 +1,558 @@
+
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block titre %}
+Espace commerçant | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<div class="fs-merchant-layout">
+
+    <!-- MENU LATERAL -->
+    <aside class="fs-merchant-sidebar">
+
+        <div class="fs-merchant-brand">
+            🌿 FoodShare Mali
+        </div>
+
+        <div class="fs-merchant-profile">
+
+            {% if profil.photo_boutique %}
+                <img src="{{ profil.photo_boutique.url }}"
+                     alt="Photo de la boutique">
+            {% else %}
+                <div class="fs-merchant-avatar">🏪</div>
+            {% endif %}
+
+            <h3>
+                {{ profil.nom_boutique|default:user.username }}
+            </h3>
+
+            <p>Espace commerçant</p>
+        </div>
+
+        <nav class="fs-merchant-menu">
+
+            <a href="{% url 'tableau_bord' %}" class="active">
+                🏠 Tableau de bord
+            </a>
+
+            <a href="#mes-aliments">
+                🥬 Mes aliments
+            </a>
+
+            <a href="#reservations-recues">
+                📋 Réservations reçues
+            </a>
+
+            <a href="#ma-boutique">
+                🏪 Ma boutique
+            </a>
+
+        </nav>
+
+        <form method="POST" action="{% url 'deconnexion' %}">
+            {% csrf_token %}
+
+            <button type="submit" class="fs-merchant-logout">
+                Se déconnecter
+            </button>
+        </form>
+
+    </aside>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="fs-merchant-main">
+
+        <!-- EN-TETE -->
+        <div class="fs-merchant-topbar">
+
+            <h1>Espace commerçant</h1>
+
+            <span>
+                🏪 {{ profil.nom_boutique|default:user.username }}
+            </span>
+
+        </div>
+
+        <!-- BANNIERE DE BIENVENUE -->
+        <section class="fs-merchant-welcome">
+
+            <div>
+                <h2>Bienvenue, {{ user.username }} ! 👋</h2>
+
+                <p>
+                    Gérez vos aliments, suivez les réservations
+                    et contribuez à réduire le gaspillage alimentaire
+                    au Mali.
+                </p>
+
+                <a href="{% url 'ajouter_aliment' %}"
+                   class="fs-merchant-publish">
+                    + Publier un aliment
+                </a>
+            </div>
+
+        </section>
+
+        <!-- STATISTIQUES -->
+        <section class="fs-merchant-statistics">
+
+            <h2>Vue d'ensemble</h2>
+
+            <div class="fs-merchant-stats-grid">
+
+                <div class="fs-merchant-stat">
+                    <span>🥬</span>
+                    <strong>{{ statistiques.total_aliments }}</strong>
+                    <p>Aliments publiés</p>
+                </div>
+
+                <div class="fs-merchant-stat">
+                    <span>⏳</span>
+                    <strong>{{ statistiques.reservations_attente }}</strong>
+                    <p>En attente</p>
+                </div>
+
+                <div class="fs-merchant-stat">
+                    <span>✅</span>
+                    <strong>{{ statistiques.reservations_confirmees }}</strong>
+                    <p>Confirmées</p>
+                </div>
+
+                <div class="fs-merchant-stat">
+                    <span>📦</span>
+                    <strong>{{ statistiques.reservations_recuperees }}</strong>
+                    <p>Récupérées</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- MES ALIMENTS PUBLIES -->
+        <section id="mes-aliments" class="fs-merchant-foods">
+
+            <div class="fs-merchant-section-header">
+
+                <h2>🥬 Mes aliments publiés</h2>
+
+                <a href="{% url 'ajouter_aliment' %}"
+                   class="fs-merchant-add-btn">
+                    + Ajouter un aliment
+                </a>
+
+            </div>
+
+            <div class="fs-merchant-food-grid">
+
+                {% for aliment in aliments %}
+
+                    <article class="fs-merchant-food-card">
+
+                        <!-- PHOTO -->
+                        <div class="fs-merchant-food-image">
+
+                            {% if aliment.image %}
+                                <img src="{{ aliment.image.url }}"
+                                     alt="{{ aliment.nom }}">
+                            {% else %}
+                                <div class="fs-merchant-food-placeholder">
+                                    🥗
+                                </div>
+                            {% endif %}
+
+                            <!-- STATUT -->
+                            {% if aliment.est_expire %}
+                                <span class="fs-merchant-food-status expired">
+                                    Expiré
+                                </span>
+                            {% elif aliment.peut_etre_reserve %}
+                                <span class="fs-merchant-food-status available">
+                                    Disponible
+                                </span>
+                            {% else %}
+                                <span class="fs-merchant-food-status unavailable">
+                                    Indisponible
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <!-- INFORMATIONS -->
+                        <div class="fs-merchant-food-details">
+
+                            <h3>{{ aliment.nom }}</h3>
+
+                            <p class="fs-merchant-food-description">
+                                {{ aliment.description }}
+                            </p>
+
+                            <div class="fs-merchant-food-info">
+
+                                <p>
+                                    📦 <strong>Quantité :</strong>
+                                    {{ aliment.quantite }}
+                                </p>
+
+                                <p>
+                                    📅 <strong>Date limite :</strong>
+                                    {{ aliment.date_limite|date:"d/m/Y H:i" }}
+                                </p>
+
+                                <p>
+                                    📍 <strong>Lieu :</strong>
+                                    {{ aliment.lieu_recuperation }}
+                                </p>
+
+                            </div>
+
+                            <div class="fs-merchant-food-price">
+
+                                {% if aliment.type_offre == 'don' %}
+                                    Gratuit
+                                {% else %}
+                                    {{ aliment.prix }} FCFA
+                                {% endif %}
+
+                            </div>
+
+                            <!-- BOUTONS -->
+                            <div class="fs-merchant-food-actions">
+
+                                <a href="{% url 'modifier_aliment' aliment.id %}"
+                                   class="fs-merchant-edit">
+                                    ✏️ Modifier
+                                </a>
+
+                                <a href="{% url 'supprimer_aliment' aliment.id %}"
+                                   class="fs-merchant-delete">
+                                    🗑️ Supprimer
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="fs-merchant-empty">
+
+                        <div>🥬</div>
+
+                        <h3>Aucun aliment publié</h3>
+
+                        <p>
+                            Vous n'avez pas encore publié d'aliment.
+                            Commencez par partager votre première offre !
+                        </p>
+
+                        <a href="{% url 'ajouter_aliment' %}"
+                           class="fs-merchant-add-btn">
+                            + Publier mon premier aliment
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+<!-- RESERVATIONS RECUES -->
+<section id="reservations-recues"
+         class="fs-merchant-reservations fs-mr-section">
+
+    <div class="fs-merchant-section-header">
+        <h2>📋 Réservations reçues</h2>
+    </div>
+
+    <!-- FILTRES -->
+    <div class="fs-mr-filters">
+
+        <a href="?statut=toutes#reservations-recues"
+           class="{% if statut_commercant == 'toutes' %}active{% endif %}">
+            Toutes
+        </a>
+
+        <a href="?statut=en_attente#reservations-recues"
+           class="{% if statut_commercant == 'en_attente' %}active{% endif %}">
+            ⏳ En attente
+        </a>
+
+        <a href="?statut=confirmee#reservations-recues"
+           class="{% if statut_commercant == 'confirmee' %}active{% endif %}">
+            Confirmées
+        </a>
+
+        <a href="?statut=recuperee#reservations-recues"
+           class="{% if statut_commercant == 'recuperee' %}active{% endif %}">
+            Récupérées
+        </a>
+
+        <a href="?statut=refusee#reservations-recues"
+           class="{% if statut_commercant == 'refusee' %}active{% endif %}">
+            Refusées
+        </a>
+
+        <a href="?statut=annulee#reservations-recues"
+           class="{% if statut_commercant == 'annulee' %}active{% endif %}">
+            Annulées
+        </a>
+
+    </div>
+
+    <!-- LISTE -->
+    <div class="fs-mr-list">
+
+        {% for reservation in reservations_recues_page %}
+
+            <article class="fs-mr-card">
+
+                <div class="fs-mr-summary">
+
+                    <div class="fs-mr-image">
+
+                        {% if reservation.aliment.image %}
+                            <img src="{{ reservation.aliment.image.url }}"
+                                 alt="{{ reservation.aliment.nom }}">
+                        {% else %}
+                            <span>🥗</span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="fs-mr-info">
+
+                        <h3>{{ reservation.aliment.nom }}</h3>
+
+                        <p>
+                            👤 {{ reservation.client.username }}
+                        </p>
+
+                        <p>
+                            📦 Quantité : {{ reservation.quantite }}
+                        </p>
+
+                    </div>
+
+                    <div class="fs-mr-date">
+                        {{ reservation.date_reservation|date:"d/m/Y H:i" }}
+                    </div>
+
+                    <span class="fs-mr-status
+                        {% if reservation.statut == 'en_attente' %}pending
+                        {% elif reservation.statut == 'confirmee' %}confirmed
+                        {% elif reservation.statut == 'recuperee' %}completed
+                        {% else %}cancelled{% endif %}">
+
+                        {{ reservation.get_statut_display }}
+
+                    </span>
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="fs-mr-actions">
+
+                    {% if reservation.statut == 'en_attente' %}
+
+                        <form method="POST"
+                              action="{% url 'confirmer_reservation' reservation.id %}">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="fs-merchant-confirm">
+                                ✓ Confirmer
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                              action="{% url 'refuser_reservation' reservation.id %}"
+                              onsubmit="return confirm('Refuser cette réservation ?');">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="fs-merchant-refuse">
+                                ✕ Refuser
+                            </button>
+                        </form>
+
+                    {% elif reservation.statut == 'confirmee' %}
+
+                        <form method="POST"
+                              action="{% url 'recuperer_reservation' reservation.id %}">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="fs-merchant-recovered">
+                                📦 Marquer comme récupérée
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                    <details class="fs-mr-details">
+
+                        <summary>Voir les détails</summary>
+
+                        <div class="fs-mr-expanded">
+
+                            <p>
+                                <strong>Client :</strong>
+                                {{ reservation.client.username }}
+                            </p>
+
+                            <p>
+                                <strong>Aliment :</strong>
+                                {{ reservation.aliment.nom }}
+                            </p>
+
+                            <p>
+                                <strong>Quantité :</strong>
+                                {{ reservation.quantite }}
+                            </p>
+
+                            <p>
+                                <strong>Date :</strong>
+                                {{ reservation.date_reservation|date:"d/m/Y H:i" }}
+                            </p>
+
+                            <p>
+                                <strong>Lieu de récupération :</strong>
+                                {{ reservation.aliment.lieu_recuperation|default:"Non renseigné" }}
+                            </p>
+
+                        </div>
+
+                    </details>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="fs-merchant-empty">
+                <div>📋</div>
+                <h3>Aucune réservation trouvée</h3>
+                <p>
+                    Aucune réservation ne correspond
+                    au filtre sélectionné.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- PAGINATION -->
+    {% if reservations_recues_page.has_other_pages %}
+
+        <div class="fs-mr-pagination">
+
+            {% if reservations_recues_page.has_previous %}
+                <a href="?statut={{ statut_commercant }}&page={{ reservations_recues_page.previous_page_number }}#reservations-recues">
+                    ← Précédent
+                </a>
+            {% endif %}
+
+            <span>
+                Page {{ reservations_recues_page.number }}
+                sur {{ reservations_recues_page.paginator.num_pages }}
+            </span>
+
+            {% if reservations_recues_page.has_next %}
+                <a href="?statut={{ statut_commercant }}&page={{ reservations_recues_page.next_page_number }}#reservations-recues">
+                    Suivant →
+                </a>
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+        <!-- MA BOUTIQUE -->
+        <section id="ma-boutique" class="fs-merchant-shop">
+
+            <div class="fs-merchant-section-header">
+                <h2>🏪 Ma boutique</h2>
+            </div>
+
+            <div class="fs-merchant-shop-card">
+
+                <div class="fs-merchant-shop-photo">
+
+                    {% if profil.photo_boutique %}
+                        <img src="{{ profil.photo_boutique.url }}"
+                             alt="Photo de ma boutique">
+                    {% else %}
+                        <div class="fs-merchant-shop-placeholder">
+                            🏪
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <div class="fs-merchant-shop-details">
+
+                    <h3>
+                        {{ profil.nom_boutique|default:user.username }}
+                    </h3>
+
+                    {% if profil.description_boutique %}
+                        <p>
+                            {{ profil.description_boutique }}
+                        </p>
+                    {% endif %}
+
+                    <p>
+                        📍 <strong>Adresse :</strong>
+                        {{ profil.adresse|default:"Non renseignée" }}
+                    </p>
+
+                    <p>
+                        📞 <strong>Téléphone :</strong>
+                        {{ profil.telephone|default:"Non renseigné" }}
+                    </p>
+
+                    {% if profil.telephone_whatsapp %}
+                        <p>
+                            💬 <strong>WhatsApp :</strong>
+                            {{ profil.telephone_whatsapp }}
+                        </p>
+                    {% endif %}
+
+                    <a href="{% url 'modifier_profil_commercant' %}"
+                       class="fs-merchant-edit-profile">
+                        ✏️ Modifier mon profil
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CONSEIL -->
+        <div class="fs-merchant-tip">
+            🌿 <strong>Conseil FoodShare :</strong>
+            Publiez régulièrement vos aliments,
+            indiquez leurs dates limites et confirmez
+            rapidement les réservations pour mieux
+            satisfaire vos clients.
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

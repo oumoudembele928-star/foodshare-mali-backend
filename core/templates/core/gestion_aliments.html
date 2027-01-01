@@ -1,0 +1,165 @@
+
+{% extends 'core/base.html' %}
+
+{% block titre %}
+Gestion des aliments | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<section class="fs-food-admin-page">
+
+    <a href="{% url 'espace_administrateur' %}"
+       class="fs-food-admin-back">
+        ← Retour à l'administration
+    </a>
+
+    <div class="fs-food-admin-header">
+        <h1>🥬 Gestion des aliments</h1>
+        <p>
+            Consultez et contrôlez les publications
+            alimentaires de FoodShare Mali.
+        </p>
+    </div>
+
+    <div class="fs-food-admin-table-wrapper">
+
+        <table class="fs-food-admin-table">
+
+            <thead>
+                <tr>
+                    <th>Aliment</th>
+                    <th>Commerçant</th>
+                    <th>Offre</th>
+                    <th>Quantité</th>
+                    <th>Date limite</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for aliment in aliments %}
+
+                <tr>
+
+                    <td>
+                        <div class="fs-food-admin-product">
+
+                            {% if aliment.image %}
+                                <img src="{{ aliment.image.url }}"
+                                     alt="{{ aliment.nom }}">
+                            {% else %}
+                                <span>🥗</span>
+                            {% endif %}
+
+                            <strong>{{ aliment.nom }}</strong>
+
+                        </div>
+                    </td>
+
+                    <td>
+                        {{ aliment.commercant.username }}
+                    </td>
+
+                    <td>
+                        {% if aliment.type_offre == 'don' %}
+                            🎁 Don gratuit
+                        {% else %}
+                            {{ aliment.prix }} FCFA
+                        {% endif %}
+                    </td>
+
+                    <td>{{ aliment.quantite }}</td>
+
+                    <td>
+                        {{ aliment.date_limite|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td>
+
+                        {% if aliment.masque_par_admin %}
+
+                            <span class="fs-food-admin-inactive">
+                                Masqué par l'administrateur
+                            </span>
+
+                        {% elif aliment.est_expire %}
+
+                            <span class="fs-food-admin-expired">
+                                Expiré
+                            </span>
+
+                        {% elif not aliment.disponible %}
+
+                            <span class="fs-food-admin-inactive">
+                                Indisponible
+                            </span>
+
+                        {% elif aliment.quantite == 0 %}
+
+                            <span class="fs-food-admin-inactive">
+                                Épuisé
+                            </span>
+
+                        {% else %}
+
+                            <span class="fs-food-admin-active">
+                                Disponible
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <form method="POST"
+                              action="{% url 'changer_statut_aliment' aliment.id %}">
+
+                            {% csrf_token %}
+
+                            {% if not aliment.masque_par_admin %}
+
+                                <button type="submit"
+                                        class="fs-food-admin-disable"
+                                        onclick="return confirm('Masquer cette publication ?');">
+                                    Masquer
+                                </button>
+
+                            {% else %}
+
+                                <button type="submit"
+                                        class="fs-food-admin-enable"
+                                        onclick="return confirm('Réafficher cette publication ?');">
+                                    Réafficher
+                                </button>
+
+                            {% endif %}
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="fs-food-admin-empty">
+                        Aucun aliment publié pour le moment.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

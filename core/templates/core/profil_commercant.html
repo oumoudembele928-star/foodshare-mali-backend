@@ -1,0 +1,276 @@
+
+{% extends 'core/base.html' %}
+
+{% block titre %}
+Profil commerçant | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<section class="fs-public-page">
+
+    <!-- RETOUR -->
+    <a href="{% url 'tableau_bord' %}"
+       class="fs-public-back">
+        ← Retour à mon espace
+    </a>
+
+    <!-- BANNIERE DE LA BOUTIQUE -->
+    <div class="fs-public-hero">
+
+        <div class="fs-public-photo">
+            {% if commercant.photo_boutique %}
+                <img src="{{ commercant.photo_boutique.url }}"
+                     alt="Photo de la boutique">
+            {% else %}
+                <div class="fs-public-avatar">🏪</div>
+            {% endif %}
+        </div>
+
+        <div class="fs-public-hero-info">
+
+            <span class="fs-public-label">
+                🌿 Commerçant FoodShare Mali
+            </span>
+
+            <h1>
+                {% if commercant.nom_boutique %}
+                    {{ commercant.nom_boutique }}
+                {% else %}
+                    Commerce de {{ commercant.utilisateur.username }}
+                {% endif %}
+            </h1>
+
+            <p>
+                Ensemble, donnons une seconde chance
+                aux aliments et réduisons le gaspillage.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- INFORMATIONS ET CONTACT -->
+    <div class="fs-public-info-grid">
+
+        <!-- INFORMATIONS -->
+        <div class="fs-public-card">
+
+            <div class="fs-public-card-title">
+                <span>🏪</span>
+                <h2>À propos de la boutique</h2>
+            </div>
+
+            <div class="fs-public-info-item">
+                <span>👤</span>
+
+                <div>
+                    <small>Responsable</small>
+                    <strong>
+                        {{ commercant.utilisateur.get_full_name|default:commercant.utilisateur.username }}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="fs-public-info-item">
+                <span>📍</span>
+
+                <div>
+                    <small>Adresse</small>
+                    <strong>
+                        {{ commercant.adresse|default:"Non renseignée" }}
+                    </strong>
+                </div>
+            </div>
+
+            {% if commercant.description_boutique %}
+                <div class="fs-public-description">
+                    <h3>Notre boutique</h3>
+                    <p>{{ commercant.description_boutique }}</p>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <!-- CONTACT -->
+        <div class="fs-public-card">
+
+            <div class="fs-public-card-title">
+                <span>💬</span>
+                <h2>Contacter le commerçant</h2>
+            </div>
+
+            <p class="fs-public-contact-intro">
+                Besoin d'informations sur un aliment
+                ou sur sa récupération ?
+            </p>
+
+            {% if commercant.autoriser_contact %}
+
+                <div class="fs-public-contact-buttons">
+
+                    {% if commercant.telephone %}
+                        <a href="tel:{{ commercant.telephone }}"
+                           class="fs-public-call">
+                            📞 Appeler le commerçant
+                        </a>
+                    {% endif %}
+
+                    {% if commercant.telephone_whatsapp %}
+                        <a href="https://wa.me/{{ commercant.telephone_whatsapp|cut:' '|cut:'+' }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="fs-public-whatsapp">
+                            💬 Contacter sur WhatsApp
+                        </a>
+                    {% endif %}
+
+                </div>
+
+                {% if not commercant.telephone and not commercant.telephone_whatsapp %}
+                    <p class="fs-public-contact-empty">
+                        Le commerçant n'a pas encore renseigné
+                        ses coordonnées professionnelles.
+                    </p>
+                {% endif %}
+
+            {% else %}
+
+                <div class="fs-public-private">
+                    🔒 Ce commerçant n'a pas autorisé
+                    l'affichage de ses coordonnées.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- ALIMENTS DISPONIBLES -->
+    <section class="fs-public-foods">
+
+        <div class="fs-public-foods-heading">
+
+            <div>
+                <span class="fs-public-section-label">
+                    NOS OFFRES
+                </span>
+
+                <h2>🥬 Aliments disponibles</h2>
+
+                <p>
+                    Découvrez les aliments proposés
+                    par cette boutique.
+                </p>
+            </div>
+
+        </div>
+
+        {% if aliments %}
+
+            <div class="fs-public-food-grid">
+
+                {% for aliment in aliments %}
+
+                    <article class="fs-public-food-card">
+
+                        <!-- IMAGE -->
+                        <div class="fs-public-food-image">
+
+                            {% if aliment.image %}
+                                <img src="{{ aliment.image.url }}"
+                                     alt="{{ aliment.nom }}">
+                            {% else %}
+                                <div class="fs-public-food-placeholder">
+                                    🥗
+                                </div>
+                            {% endif %}
+
+                            <span class="fs-public-food-badge">
+                                Disponible
+                            </span>
+
+                        </div>
+
+                        <!-- DETAILS -->
+                        <div class="fs-public-food-details">
+
+                            <h3>{{ aliment.nom }}</h3>
+
+                            <p class="fs-public-food-description">
+                                {{ aliment.description|truncatewords:20 }}
+                            </p>
+
+                            <div class="fs-public-food-meta">
+
+                                <p>
+                                    📦 <strong>Quantité :</strong>
+                                    {{ aliment.quantite }}
+                                </p>
+
+                                <p>
+                                    📍 <strong>Récupération :</strong>
+                                    {{ aliment.lieu_recuperation }}
+                                </p>
+
+                                <p>
+                                    📅 <strong>Date limite :</strong>
+                                    {{ aliment.date_limite|date:"d/m/Y H:i" }}
+                                </p>
+
+                            </div>
+
+                            <div class="fs-public-food-price">
+                                {% if aliment.type_offre == 'don' %}
+                                    🎁 Gratuit
+                                {% else %}
+                                    {{ aliment.prix }} FCFA
+                                {% endif %}
+                            </div>
+
+                            {% if request.user.is_authenticated %}
+                                {% if request.user.profil.type_utilisateur == 'client' %}
+                                    <a href="{% url 'reserver_aliment' aliment.id %}"
+                                       class="fs-public-reserve">
+                                        🛒 Réserver cet aliment
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="fs-public-empty">
+                <div>🥬</div>
+
+                <h3>Aucun aliment disponible</h3>
+
+                <p>
+                    Cette boutique ne propose aucun aliment
+                    disponible pour le moment.
+                    Revenez bientôt découvrir ses prochaines offres !
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- MESSAGE DE FIN -->
+    <div class="fs-public-tip">
+        💚 Chaque réservation contribue à réduire
+        le gaspillage alimentaire au Mali.
+        Merci de faire partie de cette initiative !
+    </div>
+
+</section>
+
+{% endblock %}

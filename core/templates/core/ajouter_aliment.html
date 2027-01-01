@@ -1,0 +1,70 @@
+
+{% extends 'core/base.html' %}
+
+{% block titre %}
+Publier un aliment | FoodShare Mali
+{% endblock %}
+
+{% block contenu %}
+
+<section class="auth-section">
+
+    <div class="auth-card">
+
+        <h2>Publier un aliment</h2>
+
+        <p>
+            Donnez une seconde chance à vos
+            aliments encore consommables.
+        </p>
+
+        <form method="POST"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <small class="error">
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            {% for error in form.non_field_errors %}
+                <p class="error">{{ error }}</p>
+            {% endfor %}
+
+            <button type="submit" class="btn">
+                Publier l'aliment
+            </button>
+
+        </form>
+
+        <p class="auth-link">
+            <a href="{% url 'tableau_bord' %}">
+                Retour au tableau de bord
+            </a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}
